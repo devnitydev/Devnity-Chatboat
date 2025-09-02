@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Devnity — Virtual Assistant</title>
+  <meta name="description" content="Devnity's friendly virtual assistant. Ask by typing or voice. Smooth female voice, smart suggestions."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-primary: #0b1020;
+      --bg-secondary: #12182a;
+      --bg-tertiary: #1a2238;
+      --text-primary: #e9eef6;
+      --text-secondary: #9aa7bd;
+      --accent-primary: #7c3aed;
+      --accent-secondary: #22d3ee;
+      --accent-tertiary: #f472b6;
+      --accent-gradient: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      --success: #1dd1a1;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --muted: #64748b;
+      --card-bg: rgba(255, 255, 255, 0.03);
+      --card-border: rgba(255, 255, 255, 0.07);
+      --glow: 0 0 20px rgba(124, 58, 237, 0.3);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      --border-radius-sm: 8px;
+      --border-radius-md: 12px;
+      --border-radius-lg: 16px;
+      --border-radius-xl: 24px;
+      --transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      
+      /* New variables for chat bubbles */
+      --user-bubble-bg: linear-gradient(135deg, #7c3aed, #6366f1);
+      --user-bubble-text: #ffffff;
+      --ai-bubble-bg: rgba(255, 255, 255, 0.05);
+      --ai-bubble-text: var(--text-primary);
+      --bubble-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .light-theme {
+      --bg-primary: #f0f4ff;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #e6e9f5;
+      --text-primary: #1a2238;
+      --text-secondary: #4a5675;
+      --card-bg: rgba(255, 255, 255, 0.8);
+      --card-border: rgba(165, 180, 252, 0.4);
+      --glow: 0 0 20px rgba(124, 58, 237, 0.2);
+      --ai-bubble-bg: rgba(255, 255, 255, 0.8);
+      --ai-bubble-text: var(--text-primary);
+      --bubble-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      transition: var(--transition-base);
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: 
+        radial-gradient(900px 500px at -10% -20%, rgba(34, 211, 238, 0.15), transparent),
+        radial-gradient(1200px 700px at 120% 120%, rgba(124, 58, 237, 0.2), transparent),
+        var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Navigation */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      background: rgba(18, 24, 42, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--card-border);
+      position: relative;
+      z-index: 100;
+    }
+
+    .light-theme nav {
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 24px;
+      color: var(--text-primary);
+    }
+
+    .logo-img {
+      width: 40px;
+      height: 40px;
+      background: var(--accent-gradient);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+      position: relative;
+      padding: 8px 0;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent-gradient);
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-primary);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .theme-toggle {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--card-border);
+      width: 50px;
+      height: 26px;
+      border-radius: 50px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 0 3px;
+      margin-left: 20px;
+      overflow: hidden;
+    }
+
+    .theme-toggle::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--accent-gradient);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle:hover::before {
+      left: 0;
+      opacity: 0.2;
+    }
+
+    .theme-toggle-handle {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      position: absolute;
+      z-index: 2;
+      transition: left 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .light-theme .theme-toggle-handle {
+      left: calc(100% - 23px);
+    }
+
+    .dark-theme .theme-toggle-handle {
+      left: 3px;
+    }
+
+    /* Mobile menu */
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 24px;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-menu-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 30px 20px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 30px;
+      height: auto;
+      min-height: calc(100% - 80px);
+    }
+
+    @media (max-width: 1100px) {
+      .container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+    }
+
+    /* Left Panel - Visual Area */
+    .visual-panel {
+      position: relative;
+      border-radius: var(--border-radius-lg);
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 500px;
+      transition: var(--transition-base);
+    }
+
+    .visual-panel:hover {
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+      transform: translateY(-5px);
+    }
+
+    .visual-header {
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .status-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+      position: relative;
+    }
+
+    .status-indicator::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--success);
+      opacity: 0.2;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.2;
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.5);
+        opacity: 0.1;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.2;
+      }
+    }
+
+    .visual-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+    }
+
+    .assistant-avatar {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      margin-bottom: 25px;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid var(--card-border);
+      box-shadow: var(--glow);
+      transition: var(--transition-base);
+    }
+
+    .assistant-avatar::before {
+      content: '';
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      right: -2px;
+      bottom: -2px;
+      border-radius: 50%;
+      background: var(--accent-gradient);
+      opacity: 0;
+      z-index: -1;
+      transition: opacity 0.3s ease;
+    }
+
+    .talking .assistant-avatar::before {
+      opacity: 1;
+      animation: rotate 3s linear infinite;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .assistant-video, .assistant-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    .assistant-video {
+      display: block; /* Always visible now */
+    }
+
+    .tagline {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 15px;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      position: relative;
+      display: inline-block;
+    }
+
+    .tagline::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: var(--accent-gradient);
+      transform: scaleX(0);
+      transform-origin: bottom right;
+      transition: transform 0.5s ease;
+    }
+
+    .visual-content:hover .tagline::after {
+      transform: scaleX(1);
+      transform-origin: bottom left;
+    }
+
+    .intro-text {
+      max-width: 500px;
+      margin-bottom: 25px;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .video-status {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .model-placeholder {
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: var(--border-radius-md);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px dashed var(--card-border);
+      transition: var(--transition-base);
+    }
+
+    .model-placeholder:hover {
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateY(-3px);
+    }
+
+    /* Right Panel - Chat Interface */
+    .chat-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border-radius: var(--border-radius-lg);
+      padding: 20px;
+      border: 1px solid var(--card-border);
+      box-shadow: var(--shadow);
+      height: 100%;
+      transition: var(--transition-base);
+    }
+
+    .chat-panel:hover {
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+      transform: translateY(-5px);
+    }
+
+    .panel-header {
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .panel-subtitle {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .chat-container {
+      flex: 1;
+      min-height: 300px;
+      max-height: 50vh;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: var(--border-radius-md);
+      padding: 16px;
+      border: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .light-theme .chat-container {
+      background: rgba(0, 0, 0, 0.03);
+    }
+
+    /* NEW: Enhanced Message Bubbles (WhatsApp Style) */
+    .message {
+      display: flex;
+      gap: 8px;
+      animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      max-width: 100%;
+    }
+
+    .user-message {
+      flex-direction: row-reverse;
+    }
+
+    @keyframes fadeIn {
+      from { 
+        opacity: 0; 
+        transform: translateY(10px) scale(0.95);
+      }
+      to { 
+        opacity: 1; 
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .message-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      align-self: flex-end;
+      margin-bottom: 20px;
+    }
+
+    .user-avatar {
+      background: var(--accent-gradient);
+      box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.3);
+    }
+
+    .ai-avatar {
+      background: var(--bg-tertiary);
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+    }
+
+    .message-content {
+      display: flex;
+      flex-direction: column;
+      max-width: 75%;
+    }
+
+    .message-sender {
+      font-weight: 600;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: var(--text-secondary);
+      padding: 0 8px;
+    }
+
+    .user-message .message-sender {
+      text-align: right;
+    }
+
+    .message-bubble {
+      padding: 12px 16px;
+      border-radius: 18px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      position: relative;
+      transition: var(--transition-base);
+      box-shadow: var(--bubble-shadow);
+      max-width: 100%;
+    }
+
+    .user-message .message-bubble {
+      background: var(--user-bubble-bg);
+      color: var(--user-bubble-text);
+      border-bottom-right-radius: 4px;
+      margin-left: auto;
+    }
+
+    .ai-message .message-bubble {
+      background: var(--ai-bubble-bg);
+      color: var(--ai-bubble-text);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--card-border);
+    }
+
+    .message-meta {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding: 0 4px;
+    }
+
+    .user-message .message-meta {
+      justify-content: flex-end;
+    }
+
+    .ai-message .message-meta {
+      justify-content: flex-start;
+    }
+
+    .message-time {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .message-status {
+      display: flex;
+      align-items: center;
+    }
+
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 16px;
+      background: var(--ai-bubble-bg);
+      border-radius: 18px;
+      border-bottom-left-radius: 4px;
+      width: fit-content;
+      border: 1px solid var(--card-border);
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--text-secondary);
+      border-radius: 50%;
+      animation: typingAnimation 1.4s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: 0s; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingAnimation {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-5px); }
+    }
+
+    .input-area {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .text-input {
+      flex: 1;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--card-border);
+      color: var(--text-primary);
+      border-radius: var(--border-radius-md);
+      padding: 14px 18px;
+      font-size: 16px;
+      transition: var(--transition-base);
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--border-radius-md);
+      padding: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .btn:hover::before {
+      opacity: 1;
+    }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.4);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--card-border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-secondary);
+      transform: translateY(-2px);
+    }
+
+    .btn-icon {
+      width: 46px;
+      height: 46px;
+      padding: 0;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: white;
+    }
+
+    .btn-error {
+      background: var(--error);
+      color: white;
+    }
+
+    .btn-muted {
+      background: var(--muted);
+      color: white;
+    }
+
+    .recording {
+      animation: pulse-record 1.5s infinite;
+    }
+
+    @keyframes pulse-record {
+      0% { 
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+        transform: scale(1);
+      }
+      70% { 
+        box-shadow: 0 0 0 12px rgba(239, 68, 68, 0);
+        transform: scale(1.05);
+      }
+      100% { 
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+        transform: scale(1);
+      }
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .suggestion-chip {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      font-size: 14px;
+      transition: var(--transition-base);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .suggestion-chip::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--accent-gradient);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: -1;
+    }
+
+    .suggestion-chip:hover {
+      background: rgba(124, 58, 237, 0.1);
+      border-color: var(--accent-primary);
+      transform: translateY(-2px);
+    }
+
+    .suggestion-chip:hover::before {
+      opacity: 0.1;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 15px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .tag {
+      padding: 6px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      transition: var(--transition-base);
+    }
+
+    .tag:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.1);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent-primary);
+      border-radius: 4px;
+      transition: var(--transition-base);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-secondary);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      nav {
+        padding: 15px 20px;
+      }
+      
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--bg-secondary);
+        flex-direction: column;
+        padding: 20px;
+        gap: 15px;
+        border-top: 1px solid var(--card-border);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      }
+      
+      .nav-links.active {
+        display: flex;
+      }
+      
+      .mobile-menu-btn {
+        display: flex;
+      }
+      
+      .assistant-avatar {
+        width: 180px;
+        height: 180px;
+      }
+      
+      .tagline {
+        font-size: 20px;
+      }
+      
+      .message-content {
+        max-width: 85%;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 15px;
+        grid-template-columns: 1fr;
+      }
+      
+      .visual-panel, .chat-panel {
+        border-radius: 16px;
+      }
+      
+      .input-group {
+        flex-wrap: wrap;
+      }
+      
+      .text-input {
+        width: 100%;
+        order: 1;
+      }
+      
+      .btn-icon {
+        width: 40px;
+        height: 40px;
+      }
+      
+      .controls-row {
+        justify-content: center;
+      }
+      
+      .footer {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+      
+      .message-content {
+        max-width: 90%;
+      }
+    }
+  </style>
+</head>
+<body class="dark-theme">
+  <nav>
+  <div class="logo">
+  <div class="logo-img">
+    <img src="box_13821442.png" alt="Devnity Logo" />
+  </div>
+  <span>DEVNITY.DEV</span>
+</div>
+
+    
+    <div class="nav-links" id="navLinks">
+      <a href="#">Home</a>
+      <a href="#">About Us</a>
+      <a href="#">Our Program</a>
+      <a href="#">Gallery</a>
+      <a href="#">Sign Up</a>
+    </div>
+    
+    <div style="display: flex; align-items: center;">
+      <div class="theme-toggle" id="themeToggle">
+        <div class="theme-toggle-handle"></div>
+      </div>
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="visual-panel">
+      <div class="visual-header">
+        <div class="brand">
+          <i class="fas fa-robot"></i>
+          <span>Virtual Assistant</span>
+        </div>
+        <div class="status">
+          <div class="status-indicator"></div>
+          <span>Online & Ready</span>
+        </div>
+      </div>
+      
+      <div class="visual-content">
+        <div class="assistant-avatar" id="assistantAvatar">
+          <!-- Video avatar - always visible -->
+          <video id="assistantVideo" class="assistant-video" loop muted playsinline>
+            <!-- This will be set dynamically in JavaScript -->
+          </video>
+        </div>
+        
+        <div class="tagline">WHERE DREAMS MEET INFINITY</div>
+        
+        <div class="intro-text">
+          Hello! I'm Devnity's virtual assistant. I'm here to help you learn about our services and how we can bring your ideas to life through creative software solutions. What would you like to know?
+        </div>
+        
+        <div class="video-status" id="videoStatus">
+          <i class="fas fa-video"></i> Video: Ready to load
+        </div>
+        
+        <!-- This is where your 3D model will be placed -->
+        <div class="model-placeholder">
+          <i class="fas fa-cube" style="font-size: 40px; color: var(--accent-primary);"></i>
+          <p style="margin-top: 10px; color: var(--text-secondary);">3D Assistant Model</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Voice Assistant</h2>
+        <p class="panel-subtitle">Ask me anything about Devnity's services</p>
+      </div>
+
+      <div id="chat" class="chat-container">
+        <!-- Messages will be inserted here -->
+      </div>
+
+      <div class="input-area">
+        <div class="input-group">
+          <input id="q" type="text" class="text-input" placeholder="Type your question here..." />
+          <button id="send" class="btn btn-primary btn-icon">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+          <button id="micBtn" class="btn btn-secondary btn-icon" title="Click to start recording">
+            <i class="fas fa-microphone"></i>
+          </button>
+        </div>
+
+        <div class="controls-row">
+          <button id="muteBtn" class="btn btn-muted">
+            <i class="fas fa-volume-up"></i> Voice On
+          </button>
+          <button id="stopBtn" class="btn btn-warning">
+            <i class="fas fa-stop"></i> Stop
+          </button>
+          <button id="clearBtn" class="btn btn-error">
+            <i class="fas fa-trash"></i> Clear
+          </button>
+        </div>
+
+        <div class="suggestions" id="suggest">
+          <!-- Suggestions will be inserted here -->
+        </div>
+      </div>
+
+      <div class="footer">
+        <div class="tag">Privacy-focused • No external AI calls</div>
+        <div class="tag">Secure • HTTPS • Netlify Ready</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // =========================
+  // EXTENDED Q&A KNOWLEDGE BASE
+  // =========================
+  const QA = [
+    // Greetings & Introduction
+    {q:['hi','hello','hey','howdy','greetings'], a:'Hello there! Welcome to Devnity. I\'m your virtual assistant, here to help you learn about our creative software development services. How can I assist you today?'},
+    {q:['how are you','how are you doing'], a:'I\'m functioning perfectly, thank you for asking! I\'m here and ready to help you explore everything Devnity has to offer. What would you like to know about our services?'},
+    {q:['who are you','what are you'], a:'I\'m Devnity\'s virtual assistant, an interactive guide designed to help you learn about our software development services. I can answer questions about our processes, services, and how we can help bring your ideas to life.'},
+    {q:['good morning','good afternoon','good evening'], a:'What a lovely greeting! Thank you. I\'m here to help you discover how Devnity can transform your ideas into exceptional digital solutions. What would you like to know about our services?'},
+    {q:['what\'s up','sup'], a:'Just here and ready to talk about building amazing software! What can I help you with today?'},
+    {q:['nice to meet you'], a:'The pleasure is mine! I\'m here to tell you all about how Devnity can help with your project.'},
+    // Company Overview & Expertise
+    {q:['what is devnity', 'what does devnity do'], a:'Devnity is a creative software development team dedicated to building modern, reliable, and human-centered digital solutions. We specialize in transforming innovative ideas into functional, beautiful software that delivers exceptional user experiences.'},
+    {q:['where are you located', 'where is devnity based'], a:'We are a global, digitally-native team. This allows us to collaborate with top talent and serve clients internationally with maximum flexibility and efficiency across time zones.'},
+    {q:['what is your mission'], a:'Our mission is to turn clear ideas into delightful software—solutions that are simple yet powerful, smart yet intuitive, and reliable yet innovative. We believe technology should serve people.'},
+    {q:['what makes devnity different', 'why should i choose devnity'], a:'We combine technical excellence with creative problem-solving. Unlike many shops that just write code, we focus on understanding your business goals to create solutions that truly deliver value through our human-centered approach.'},
+    {q:['how big is your team'], a:'We are a tight-knit, collaborative unit of senior developers and designers. Our size allows us to be agile, efficient, and deeply involved in every project, ensuring direct communication and meticulous attention to detail.'},
+    {q:['what industries do you serve', 'do you work with [industry]'], a:'We work with clients across diverse sectors including startups, small businesses, e-commerce, education, healthcare, finance, and enterprise tools. Our approach adapts to unique industry requirements.'},
+    {q:['are you a startup or an agency'], a:'We are a specialized software development team. We operate with the agility of a startup but possess the seasoned expertise and structured processes of a established agency.'},
+    {q:['who are your typical clients'], a:'We partner with everyone from entrepreneurs and startups with a vision to established businesses and enterprises looking to modernize their tools or build new internal solutions.'},
+    {q:['how long has devnity been in business'], a:'Our team is built on a foundation of years of collective experience in the software industry, delivering successful projects for a wide range of clients.'},
+    // Services Offered
+    {q:['what services do you provide', 'what do you offer'], a:'We offer comprehensive services including custom website design & development, desktop application development, UI/UX design, API integration, and ongoing maintenance & support.'},
+    {q:['do you build websites'], a:'Yes, website development is a core specialty. We craft modern, responsive, and SEO-friendly websites that look stunning and perform excellently on every device.'},
+    {q:['do you build desktop apps'], a:'Absolutely! We have extensive experience building fast, robust desktop applications with clean, intuitive UIs and stable performance across different operating systems.'},
+    {q:['do you make mobile apps'], a:'To ensure we deliver absolute excellence in our chosen domains, our development focus is currently on websites and desktop applications. We specialize in creating responsive web apps that provide excellent mobile experiences.'},
+    {q:['do you do ui/ux design'], a:'Yes, we offer comprehensive UI/UX design services. Our process focuses on creating intuitive, aesthetically pleasing interfaces that provide exceptional user experiences, which is essential to the success of any digital product.'},
+    {q:['do you provide web design'], a:'We certainly do. Our web design service is focused on creating visually appealing, user-friendly, and conversion-focused layouts that form the perfect foundation for development.'},
+    {q:['can you redesign my existing website'], a:'Absolutely. We frequently help clients revitalize their online presence with modern redesigns that improve both aesthetics and functionality.'},
+    {q:['do you work on existing projects'], a:'Yes, we often assist clients with improving, maintaining, or scaling existing applications. We can fix bugs, add new features, improve performance, or modernize legacy systems.'},
+    {q:['do you do quality assurance testing'], a:'Quality is paramount. We implement rigorous QA processes including code reviews, automated testing, and manual testing to ensure we deliver reliable, high-quality software.'},
+    {q:['do you offer devops services'], a:'While our core focus is development, we have extensive experience deploying applications to various cloud platforms and can assist with deployment, CI/CD pipeline setup, and recommending the best hosting solutions.'},
+    {q:['do you provide maintenance'], a:'Yes, we provide comprehensive post-launch support and maintenance packages. This includes regular updates, security monitoring, performance optimization, and feature enhancements to ensure your software continues to perform optimally.'},
+    {q:['do you offer hosting'], a:'We do not provide hosting directly, but we have extensive expertise in deploying and managing applications on major cloud platforms and can expertly guide you to the best hosting solution for your needs.'},
+    {q:['do you provide content writing'], a:'Our primary focus is on design and development. For specialized content writing, we recommend working with a dedicated copywriter, and we can seamlessly integrate their work into the project.'},
+    {q:['do you do search engine optimization'], a:'We build websites with SEO best practices in mind from the ground up, ensuring clean code and proper structure. For advanced SEO strategy, we recommend consulting with specialists, and we ensure our work is optimized for their efforts.'},
+    {q:['do you do ecommerce websites'], a:'Yes, we develop robust and secure e-commerce solutions tailored to your business needs, providing a seamless online shopping experience for your customers.'},
+    // Technologies & Tech Stack
+    {q:['what technologies do you use', 'what is your tech stack'], a:'We leverage a robust and versatile stack. We specialize in React for front-end, Node.js and .NET for powerful back-end services, and work with both SQL (like MySQL) and NoSQL (like MongoDB) databases to build scalable architectures.'},
+    {q:['do you use javascript'], a:'Yes, JavaScript (and TypeScript) are fundamental to our development process, especially for building dynamic and interactive front-end experiences with frameworks like React.'},
+    {q:['do you use react'], a:'Absolutely. React is one of our primary tools for building modern, component-based, and high-performance user interfaces for web applications.'},
+    {q:['do you use node.js'], a:'Yes, Node.js is a key part of our stack for building scalable and efficient server-side applications and APIs.'},
+    {q:['do you use .net'], a:'Yes, we have strong expertise in the .NET ecosystem, which we use to build robust, secure, and high-performance desktop applications and backend services.'},
+    {q:['what databases do you use'], a:'We are proficient with both SQL databases (like MySQL, PostgreSQL) for structured data and NoSQL databases (like MongoDB) for more flexible data models, choosing the right tool for each project.'},
+    {q:['do you use python'], a:'Our primary back-end technologies are Node.js and .NET. We choose these for their performance and ecosystem strengths in our areas of specialization.'},
+    {q:['do you use php'], a:'Our focus is on modern JavaScript-based runtimes and the .NET framework. We do not typically use PHP for new projects.'},
+    {q:['do you use aws'], a:'We have experience deploying and managing applications on AWS, as well as other cloud platforms like Azure and Google Cloud, and can recommend the best fit for your project.'},
+    {q:['are your websites responsive'], a:'Without a doubt. Every website we develop is fully responsive, ensuring a flawless user experience on desktops, tablets, and mobile phones.'},
+    // Process & Project Management
+    {q:['how do you start a project'], a:'We begin with a complimentary discovery call to understand your vision. Then, we conduct a thorough analysis and create a detailed project plan with clear milestones, timelines, and a transparent budget estimate.'},
+    {q:['what is your development process'], a:'We follow an agile methodology with regular iterations and feedback cycles. Our process includes discovery, planning, design, development, testing, and deployment, with constant communication throughout.'},
+    {q:['how do you communicate progress'], a:'We believe in transparency. We maintain regular communication through your preferred channels (email, chat, video calls) and provide periodic updates and demos to keep you informed of progress.'},
+    {q:['what tools do you use for project management'], a:'We use industry-standard tools like Trello, Jira, or Asana to track tasks, milestones, and deadlines, ensuring the project stays on schedule. We can adapt to your tools as well.'},
+    {q:['how do you handle feedback'], a:'Feedback is integral to our agile process. We have structured feedback loops at the end of each development cycle to ensure the project is aligning perfectly with your vision.'},
+    {q:['can we be involved in the process'], a:'Absolutely! We encourage client collaboration. Your input is valuable at every stage, from initial design mockups to final testing.'},
+    {q:['how do you ensure quality'], a:'We implement rigorous quality assurance processes including code reviews, automated testing, manual testing, and continuous integration to deliver reliable, high-quality software.'},
+    {q:['do you do code reviews'], a:'Yes, mandatory code reviews are a standard part of our development process to ensure code quality, consistency, and knowledge sharing within the team.'},
+    {q:['do you provide documentation'], a:'Yes, we provide comprehensive documentation including technical specifications, user manuals, and maintenance guides to ensure you have everything you need for the future.'},
+    {q:['how do you handle deadlines'], a:'We set realistic deadlines based on a detailed project plan and maintain open communication. If any risks to the timeline arise, we discuss them with you immediately to find a solution.'},
+    {q:['what if i need changes during the project'], a:'Our agile approach allows for flexibility. We will work with you to assess requested changes and adjust timelines and budgets accordingly while keeping the project on track.'},
+    {q:['do you work with in-house teams'], a:'Yes, we are experienced in collaborating with in-house teams, other agencies, and stakeholders. We can adapt to your preferred workflows and tools for smooth collaboration.'},
+    {q:['do you sign ndas'], a:'Yes, client confidentiality is paramount. We are happy to sign a Non-Disclosure Agreement (NDA) before any project discussion begins.'},
+    {q:['do you provide project timelines'], a:'Yes, after the discovery phase, we provide a detailed project timeline with key milestones and deliverables for your review and approval.'},
+    {q:['how often can we expect updates'], a:'We typically provide formal progress updates on a weekly or bi-weekly basis, but we are available for questions and informal updates more frequently via chat or email.'},
+    // Pricing & Payments
+    {q:['how do you price projects', 'what are your rates'], a:'We provide fair, transparent pricing based on project scope, complexity, and timeline. We offer fixed-price proposals for well-defined projects and time-and-materials arrangements for more flexible, evolving projects.'},
+    {q:['what is your hourly rate'], a:'Our rates vary based on the specific expertise required for your project. We can provide a precise quote after understanding your needs in a discovery call.'},
+    {q:['do you have packages'], a:'We don\'t believe in one-size-fits-all packages. Each project is unique, so we provide custom-tailored proposals to ensure you get exactly what you need without paying for what you don\'t.'},
+    {q:['what is included in your cost estimate'], a:'Our estimates include a detailed breakdown of all phases: discovery, design, development, testing, deployment, project management, and a warranty period. There are no hidden costs.'},
+    {q:['do you require a deposit'], a:'Yes, we typically require a deposit to commence work, with the remainder structured around project milestones. This ensures alignment and commitment from both sides.'},
+    {q:['what payment methods do you accept'], a:'We accept payments via bank transfer, and other common international business payment methods. Details will be outlined in our proposal.'},
+    {q:['do you work with startups on a budget'], a:'We understand startup constraints. Let\'s discuss your project and budget—we strive to find efficient solutions that deliver maximum value.'},
+    {q:['can you work within my budget'], a:'We can often tailor a project\'s scope to fit a specific budget. Let\'s discuss your priorities, and we can advise on what is achievable.'},
+    {q:['do you offer payment plans'], a:'Yes, we can structure payments across project milestones to help manage cash flow. This is outlined in our proposal.'},
+    {q:['is there a cancellation fee'], a:'Our contracts include clear terms regarding project termination. Fees would only apply for work completed up to the point of cancellation.'},
+    // Support & Maintenance
+    {q:['do you offer ongoing support'], a:'Yes, we provide comprehensive post-launch support and maintenance packages to ensure your software remains secure, up-to-date, and performs optimally.'},
+    {q:['what does support include'], a:'Our support can include bug fixes, security updates, performance monitoring, minor feature adjustments, and technical assistance.'},
+    {q:['how do i report a bug'], a:'You can report bugs directly via email or a dedicated support channel. We will acknowledge, prioritize, and resolve them based on our support agreement.'},
+    {q:['what is your response time for support'], a:'Response times are detailed in our support agreements, typically ranging from a few hours for critical issues to within a business day for minor inquiries.'},
+    {q:['do you provide training'], a:'Yes, we provide training sessions and detailed documentation to ensure you and your team are confident in using and managing your new software.'},
+    {q:['who owns the source code'], a:'You own the final source code and all intellectual property of the completed project. We only request a license to use it for portfolio purposes, which can be discussed.'},
+    {q:['how do you handle website hosting after launch'], a:'We can assist you in purchasing and setting up hosting on a platform of your choice. We typically recommend clients own their hosting account for full control.'},
+    {q:['can you manage my website for me'], a:'Yes, we offer ongoing retainer agreements for full website management, including updates, security, and content changes.'},
+    // Getting Started
+    {q:['how can i get started', 'how do we begin'], a:'Getting started is simple! Reach out to us via email at **devnity.dev@gmail.com** or our social media. We\'ll schedule a complimentary consultation to discuss your project and outline how we can bring your vision to life.'},
+    {q:['what do you need from me to start'], a:'To provide an accurate estimate, we need a clear description of your project goals, target audience, desired features, and any design preferences or examples you have.'},
+    {q:['how long until we can start'], a:'We can usually schedule an initial discovery call within a day or two. Project start dates depend on our current capacity and the complexity of the onboarding process.'},
+    {q:['what is the first step'], a:'The first step is a no-obligation discovery call. This helps us understand your needs and allows you to see if we\'re a good fit for your project.'},
+    // Portfolio & Case Studies
+    {q:['can i see your portfolio', 'do you have examples'], a:'We\'d be happy to share examples of our work that are relevant to your project. Please reach out to us, and we can provide a curated portfolio.'},
+    {q:['do you have case studies'], a:'Yes, we develop case studies for our projects. Let us know what type of project interests you, and we can share a relevant case study.'},
+    {q:['can you show me a project like [x]'], a:'Likely! Tell us more about your idea, and we can share similar past work that demonstrates our capability in that area.'},
+    // Contact Information
+    {q:['how can i contact you', 'what is your email'], a:'You can reach us directly via email at devnity.dev@gmail.com. We typically respond to all inquiries within one business day.'},
+    {q:['do you have instagram'], a:'Yes! You can follow us and see updates on Instagram at @devnity.dev_.'},
+    {q:['are you on facebook'], a:'Absolutely. Find us on Facebook at Devnity Dev.'},
+    {q:['are you on linkedin'], a:'Yes, connect with us professionally on LinkedIn at Devnity.dev.'},
+    {q:['what is the best way to contact you'], a:'For detailed project discussions, email (**devnity.dev@gmail.com**) is best. For quicker informal queries, feel free to message us on Instagram or Facebook.'},
+    {q:['do you have a phone number'], a:'To ensure we can properly document and track all project inquiries, we prefer initial contact via email at **devnity.dev@gmail.com**. We can then schedule a call if needed.'},
+    {q:['can we schedule a call'], a:'Of course! Please email us at **devnity.dev@gmail.com** with your availability and we will gladly set up a video call to discuss your project in detail.'},
+    // General & Miscellaneous
+    {q:['how long does a project take'], a:'Timelines vary based on scope. A simple website might take 2-4 weeks, while a complex application could take 3-6 months. We provide a detailed timeline after discovery.'},
+    {q:['do you work with international clients'], a:'Yes, we actively collaborate with clients worldwide and are experienced in adapting to different time zones and communication styles.'},
+    {q:['what languages do you speak'], a:'Our primary language for project communication is English, which allows us to serve our global clientele effectively.'},
+    {q:['are your designs modern'], a:'Absolutely. We pride ourselves on creating sleek, modern, and user-centric designs that are both aesthetically pleasing and highly functional.'},
+    {q:['do you do branding'], a:'Our core focus is software development and UI/UX design. For comprehensive branding (logo, brand guide), we recommend dedicated branding agencies, and we can seamlessly work with their deliverables.'},
+    {q:['what if i don\'t like the design'], a:'Our design process is iterative and collaborative. We present initial concepts and refine them based on your feedback until you are completely satisfied.'},
+    {q:['what happens after the project is finished'], a:'After launch, we offer a warranty period to fix any unforeseen issues. We then transition to an optional ongoing support and maintenance agreement to ensure long-term success.'},
+    {q:['can you help me with my idea'], a:'We\'d love to! Even if your idea is just a rough concept, we can help you refine it, define its scope, and plan a path to making it a reality.'},
+    {q:['is my idea good'], a:'We\'ve seen many great ideas! Let\'s schedule a call to discuss it. We can provide honest, expert feedback on its feasibility and potential from a technical perspective.'},
+    {q:['do you offer discounts'], a:'We price our projects fairly based on value. For long-term partnerships or larger scopes of work, we can discuss customized pricing.'},
+    {q:['can you sign an nda'], a:'Yes, of course. We take your privacy seriously and are happy to sign a Non-Disclosure Agreement before you share any details.'},
+    {q:['do you have any testimonials'], a:'We are proud of the feedback from our clients. Reach out to us, and we can share some testimonials relevant to your type of project.'},
+    {q:['why is devnity a good name'], a:'Thank you! We believe it represents our core identity: "Dev" for Development and "nity" from Unity & Infinity, symbolizing our collaborative partnership and lasting commitment to building software that endures.'}
+];
+
+
+
+  // For suggestions, keep a separate array of just questions
+  const QUESTIONS = QA.flatMap(item => 
+    Array.isArray(item.q) ? item.q.map(q => q) : [item.q]
+  );
+
+  // =========================
+  // UI + VOICE CONFIG
+  // =========================
+  const chat = document.getElementById('chat');
+  const input = document.getElementById('q');
+  const sendBtn = document.getElementById('send');
+  const micBtn = document.getElementById('micBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const clearBtn = document.getElementById('clearBtn');
+  const themeToggle = document.getElementById('themeToggle');
+  const suggestBox = document.getElementById('suggest');
+  const assistantAvatar = document.getElementById('assistantAvatar');
+  const assistantVideo = document.getElementById('assistantVideo');
+  const videoStatus = document.getElementById('videoStatus');
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const navLinks = document.getElementById('navLinks');
+  const asked = new Set();
+
+  // Mobile menu toggle
+  mobileMenuBtn.addEventListener('click', () => {
+    navLinks.classList.toggle('active');
+  });
+
+  // Enhanced message function with WhatsApp-style bubbles
+  function addMsg(who, text) {
+    const messageEl = document.createElement('div');
+    messageEl.className = `message ${who}-message`;
+    
+    const avatar = document.createElement('div');
+    avatar.className = `message-avatar ${who}-avatar`;
+    avatar.innerHTML = who === 'user' ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+    
+    const content = document.createElement('div');
+    content.className = 'message-content';
+    
+    const sender = document.createElement('div');
+    sender.className = 'message-sender';
+    sender.textContent = who === 'user' ? 'You' : 'Devnity Assistant';
+    
+    const bubble = document.createElement('div');
+    bubble.className = 'message-bubble';
+    bubble.textContent = text;
+    
+    const meta = document.createElement('div');
+    meta.className = 'message-meta';
+    
+    const time = document.createElement('span');
+    time.className = 'message-time';
+    time.textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    
+    meta.appendChild(time);
+    
+    if (who === 'user') {
+      const status = document.createElement('span');
+      status.className = 'message-status';
+      status.innerHTML = '<i class="fas fa-check-double" style="color: var(--accent-secondary);"></i>';
+      meta.appendChild(status);
+    }
+    
+    content.appendChild(sender);
+    content.appendChild(bubble);
+    content.appendChild(meta);
+    messageEl.appendChild(avatar);
+    messageEl.appendChild(content);
+    
+    chat.appendChild(messageEl);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  // Show typing indicator
+  function showTypingIndicator() {
+    const indicator = document.createElement('div');
+    indicator.className = 'message ai-message';
+    indicator.id = 'typing-indicator';
+    
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar ai-avatar';
+    avatar.innerHTML = '<i class="fas fa-robot"></i>';
+    
+    const content = document.createElement('div');
+    content.className = 'message-content';
+    
+    const sender = document.createElement('div');
+    sender.className = 'message-sender';
+    sender.textContent = 'Devnity Assistant';
+    
+    const typing = document.createElement('div');
+    typing.className = 'typing-indicator';
+    
+    for (let i = 0; i < 3; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'typing-dot';
+      typing.appendChild(dot);
+    }
+    
+    content.appendChild(sender);
+    content.appendChild(typing);
+    indicator.appendChild(avatar);
+    indicator.appendChild(content);
+    
+    chat.appendChild(indicator);
+    chat.scrollTop = chat.scrollHeight;
+    
+    return indicator;
+  }
+
+  // Hide typing indicator
+  function hideTypingIndicator() {
+    const indicator = document.getElementById('typing-indicator');
+    if (indicator) {
+      indicator.remove();
+    }
+  }
+
+// =========================
+// VOICE SETUP (single girlish female voice)
+// =========================
+let voices = [];
+let muted = false;
+let femaleVoice = null;
+
+// Score candidate voices to pick one consistent "girlish" female voice
+function pickFemaleVoice(list) {
+  if (!list || !list.length) return null;
+  const prefs = [
+    'Google UK English Female',
+    'Microsoft Zira',
+    'Samantha', 'Karen', 'Fiona', 'Tessa',
+    'Veena', 'Victoria',
+    'Jenny', 'Aria', 'Emma', 'Susan'
+  ];
+  // exact preferred names first
+  for (const name of prefs) {
+    const v = list.find(v => v.name.includes(name));
+    if (v) return v;
+  }
+  // names that contain "Female"
+  let v = list.find(v => v.name.toLowerCase().includes('female'));
+  if (v) return v;
+  // english female-ish guesses by name
+  v = list.find(v => v.lang && v.lang.toLowerCase().startsWith('en') && /samantha|emma|jenny|aria|karen|tessa|susan|victoria|zira/i.test(v.name));
+  if (v) return v;
+  // fallback: any English voice
+  v = list.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+  if (v) return v;
+  // final fallback
+  return list[0];
+}
+
+function setupVoices() {
+  voices = speechSynthesis.getVoices();
+  femaleVoice = pickFemaleVoice(voices);
+}
+
+// Robustly wait for voices to be ready, then run a callback once (no repeats)
+function waitForVoicesThen(runOnce) {
+  let done = false;
+
+  function finish() {
+    if (done) return;
+    setupVoices();
+    if (!femaleVoice && (!voices || voices.length === 0)) return; // still not ready
+    done = true;
+    runOnce();
+  }
+
+  // Try immediately
+  setupVoices();
+  if (femaleVoice || (voices && voices.length)) {
+    finish();
+    return;
+  }
+
+  // Listen to voiceschanged
+  const voicesChangedHandler = () => finish();
+  if (typeof speechSynthesis.onvoiceschanged !== 'undefined') {
+    speechSynthesis.addEventListener('voiceschanged', voicesChangedHandler, { once: true });
+  }
+
+  // Poll as a fallback (Chrome quirks)
+  const start = performance.now();
+  const poll = setInterval(() => {
+    setupVoices();
+    if (femaleVoice || (voices && voices.length)) {
+      clearInterval(poll);
+      finish();
+    } else if (performance.now() - start > 2000) { // hard timeout 2s
+      clearInterval(poll);
+      finish(); // proceed with whatever is available
+    }
+  }, 150);
+}
+
+// =========================
+/* SPEAK: consistent voice + synced video/animation */
+// =========================
+function speak(text) {
+  if (muted) return;
+  if (!('speechSynthesis' in window)) return;
+
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  if (femaleVoice) utterance.voice = femaleVoice;
+
+  // Gentle/girlish tone
+  utterance.rate = 1.0;
+  utterance.pitch = 1.28;
+  utterance.volume = 0.95;
+
+  // Start animation/video when speaking actually starts
+  utterance.onstart = function () {
+    if (assistantAvatar) assistantAvatar.classList.add('talking');
+    if (assistantVideo && assistantVideo.src) {
+      // restart each time to ensure motion for short clips
+      try { assistantVideo.currentTime = 0; } catch(e) {}
+      assistantVideo.play().catch(e => {
+        console.log('Video play failed:', e);
+        if (videoStatus) videoStatus.textContent = 'Video: Play failed - ' + e.message;
+      });
+    }
+  };
+
+  // Stop animation/video when done
+  function stopVisuals() {
+    if (assistantAvatar) assistantAvatar.classList.remove('talking');
+    if (assistantVideo && assistantVideo.src) {
+      assistantVideo.pause();
+      // do NOT reset currentTime here; we reset at next start for smoother replays
+    }
+  }
+  utterance.onend = stopVisuals;
+  utterance.onerror = stopVisuals;
+
+  // Only cancel if something is already speaking (prevents killing brand-new utterance)
+  if (speechSynthesis.speaking) {
+    speechSynthesis.cancel();
+  }
+
+  speechSynthesis.speak(utterance);
+}
+
+// =========================
+// THEME + CONTROLS
+// =========================
+if (themeToggle) {
+  themeToggle.addEventListener('click', () => {
+    document.body.classList.toggle('light-theme');
+    document.body.classList.toggle('dark-theme');
+  });
+}
+
+if (stopBtn) {
+  stopBtn.onclick = () => {
+    speechSynthesis.cancel();
+    if (assistantAvatar) assistantAvatar.classList.remove('talking');
+    if (assistantVideo && assistantVideo.src) {
+      assistantVideo.pause();
+    }
+    if (recognizing) {
+      recognizer.stop();
+      recognizing = false;
+      if (micBtn) {
+        micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+        micBtn.classList.remove('recording');
+      }
+    }
+  };
+}
+
+if (muteBtn) {
+  muteBtn.onclick = () => {
+    muted = !muted;
+    muteBtn.innerHTML = muted ?
+      '<i class="fas fa-volume-mute"></i> Voice Off' :
+      '<i class="fas fa-volume-up"></i> Voice On';
+
+    if (muted) {
+      speechSynthesis.cancel();
+      if (assistantAvatar) assistantAvatar.classList.remove('talking');
+      if (assistantVideo && assistantVideo.src) {
+        assistantVideo.pause();
+      }
+    }
+  };
+}
+
+if (clearBtn) {
+  clearBtn.onclick = () => {
+    if (chat) chat.innerHTML = '';
+    if (typeof asked !== 'undefined' && asked && asked.clear) asked.clear();
+    renderSuggestions(getSuggestions('', 6));
+  };
+}
+
+// =========================
+// MATCHING + SUGGESTIONS (unchanged logic)
+// =========================
+const tokenize = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
+
+function findBestMatch(query) {
+  const lowerQuery = query.toLowerCase().trim();
+
+  for (const item of QA) {
+    if (Array.isArray(item.q)) {
+      if (item.q.some(q => q.toLowerCase() === lowerQuery)) {
+        return { answer: item.a, matched: true };
+      }
+    } else if (item.q.toLowerCase() === lowerQuery) {
+      return { answer: item.a, matched: true };
+    }
+  }
+
+  let bestMatch = null;
+  let bestScore = 0;
+
+  for (const item of QA) {
+    const questions = Array.isArray(item.q) ? item.q : [item.q];
+    for (const question of questions) {
+      const score = calculateMatchScore(query, question);
+      if (score > bestScore) {
+        bestScore = score;
+        bestMatch = item;
+      }
+    }
+  }
+
+  return {
+    answer: bestMatch ? bestMatch.a : "I'm still learning about that topic. Could you try asking something else about our services?",
+    matched: bestScore > 0.3
+  };
+}
+
+function calculateMatchScore(query, question) {
+  const queryWords = new Set(tokenize(query));
+  const questionWords = new Set(tokenize(question));
+
+  let matches = 0;
+  questionWords.forEach(word => {
+    if (queryWords.has(word)) matches++;
+  });
+
+  return matches / Math.max(1, questionWords.size);
+}
+
+function getSuggestions(query, max = 6) {
+  if (!query.trim()) {
+    return [
+      "What kind of projects does Devnity work on?",
+    "Can you build a website for my business?",
+    "What's the first step to start working with you?",
+    "Which tech stack do you use for development?",
+    "What's the best way to get in touch for a quote?"
+    ];
+  }
+
+  const scored = QA.map(item => {
+    const questions = Array.isArray(item.q) ? item.q : [item.q];
+    const score = Math.max(...questions.map(q => calculateMatchScore(query, q)));
+    return { item, score };
+  }).filter(item => item.score > 0);
+
+  scored.sort((a, b) => b.score - a.score);
+
+  const suggestions = [];
+  for (const { item } of scored) {
+    if (suggestions.length >= max) break;
+    suggestions.push(Array.isArray(item.q) ? item.q[0] : item.q);
+  }
+
+  if (suggestions.length < max) {
+    const additional = [
+      "What is your mission?",
+      "Do you offer ongoing support?",
+      "How do you price projects?",
+      "Which industries do you serve?",
+      "Do you work with international clients?",
+      "How long does a project take?"
+    ].filter(q => !suggestions.includes(q))
+     .slice(0, max - suggestions.length);
+
+    suggestions.push(...additional);
+  }
+
+  return suggestions;
+}
+
+function renderSuggestions(suggestions) {
+  if (!suggestBox) return;
+  suggestBox.innerHTML = '';
+  suggestions.forEach(q => {
+    const chip = document.createElement('div');
+    chip.className = 'suggestion-chip';
+    chip.textContent = q;
+    chip.onclick = () => {
+      input.value = q;
+      send();
+    };
+    suggestBox.appendChild(chip);
+  });
+}
+
+// =========================
+// CORE ANSWER FLOW
+// =========================
+async function answer(query) {
+  const typingIndicator = showTypingIndicator();
+  
+  // Simulate typing delay for more natural interaction
+  await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 1000));
+  
+  hideTypingIndicator();
+  
+  const { answer: reply } = findBestMatch(query);
+  addMsg('ai', reply);
+  speak(reply);
+  const suggestions = getSuggestions(query, 6);
+  renderSuggestions(suggestions);
+}
+
+async function send() {
+  const query = input.value.trim();
+  if (!query) return;
+
+  input.value = '';
+  addMsg('user', query);
+  await answer(query);
+}
+
+if (sendBtn) sendBtn.onclick = send;
+if (input) {
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') send();
+  });
+}
+
+// =========================
+// SPEECH RECOGNITION
+// =========================
+let recognizer;
+let recognizing = false;
+
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognizer = new SpeechRecognition();
+  recognizer.continuous = false;
+  recognizer.lang = 'en-US';
+  recognizer.interimResults = false;
+  recognizer.maxAlternatives = 1;
+
+  recognizer.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    input.value = transcript;
+    addMsg('user', transcript);
+    answer(transcript);
+  };
+
+  recognizer.onend = () => {
+    recognizing = false;
+    if (micBtn) {
+      micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      micBtn.classList.remove('recording');
+    }
+  };
+
+  recognizer.onerror = (event) => {
+    console.error('Speech recognition error', event.error);
+    recognizing = false;
+    if (micBtn) {
+      micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      micBtn.classList.remove('recording');
+    }
+    addMsg('ai', "I'm having trouble with the microphone. Could you type your question instead?");
+  };
+} else {
+  if (micBtn) micBtn.style.display = 'none';
+  addMsg('ai', "Voice input is not supported in your browser. Please type your questions.");
+}
+
+if (micBtn) {
+  micBtn.onclick = () => {
+    if (!recognizer) return;
+    if (recognizing) {
+      recognizer.stop();
+    } else {
+      recognizing = true;
+      micBtn.innerHTML = '<i class="fas fa-circle"></i>';
+      micBtn.classList.add('recording');
+      recognizer.start();
+    }
+  };
+}
+
+// =========================
+// VIDEO LOADER
+// =========================
+function loadAssistantVideo() {
+  const videoUrl = "videos/clipfly-ai-20250822230730.mp4";
+
+  if (videoUrl && assistantVideo) {
+    if (videoStatus) videoStatus.textContent = 'Video: Loading...';
+    assistantVideo.src = videoUrl;
+    assistantVideo.load();
+
+    // Autoplay requirements
+    assistantVideo.muted = true;     // allows autoplay
+    assistantVideo.playsInline = true;
+
+    assistantVideo.onloadeddata = function() {
+      console.log('Assistant video loaded successfully');
+      if (videoStatus) videoStatus.textContent = 'Video: Loaded successfully';
+    };
+
+    assistantVideo.onerror = function() {
+      console.error('Failed to load assistant video');
+      if (videoStatus) {
+        videoStatus.textContent = 'Video: Failed to load - check path/format';
+        videoStatus.style.color = 'var(--error)';
+      }
+    };
+  } else if (videoStatus) {
+    videoStatus.textContent = 'Video: No video path specified';
+  }
+}
+
+// =========================
+/* INTRO + INIT: speak intro AFTER voices are ready (no skipping) */
+// =========================
+window.addEventListener('load', () => {
+  loadAssistantVideo();
+
+  waitForVoicesThen(() => {
+    // lock final voice selection
+    setupVoices();
+
+    const introText = "Welcome to Devnity! We're a creative software development team crafting beautiful digital experiences. Our full portfolio is coming soon, but for now, I'm here to answer your questions and give you a glimpse of what we offer. Feel free to ask me anything about our services!";
+    speak(introText);
+
+    // Initial suggestions + welcome bubble
+    renderSuggestions(getSuggestions('', 6));
+    setTimeout(() => {
+      addMsg('ai', "Hi there! I'm Devnity's virtual assistant. How can I help you today?");
+    }, 900);
+  });
+});
+  </script>
+</body>
+</html>
